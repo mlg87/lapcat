@@ -1,0 +1,23 @@
+# Rebuilds https://lapcat.masoncod.es so it shows the latest release (mlg87/masoncodes-sites#12).
+# It follows release-assets so that the build runs after the zip is attached. There is no `branches`
+# filter: release-assets runs on a release event, so its branch is the tag.
+name: Site
+
+on:
+  workflow_run:
+    workflows: [release-assets]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    permissions:
+      contents: read
+      id-token: write
+    uses: mlg87/masoncodes-sites/.github/workflows/deploy.yml@main
+    with:
+      site: lapcat
